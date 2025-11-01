@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Álbum de la boda 💍 | Subir fotos</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Montserrat:wght@300;400;500;600&display=swap');
+    
+    :root {
+      --bg-primary: #fef3f4;
+      --bg-secondary: #fff8f9;
+      --card-bg: rgba(255, 255, 255, 0.75);
+      --card-border: rgba(255, 237, 241, 0.8);
+      --accent-primary: #d4527a;
+      --accent-secondary: #e87d99;
+      --accent-tertiary: #f4a5b8;
+      --text-primary: #3d1f29;
+      --text-secondary: #6b4957;
+      --text-muted: #9b7e8a;
+      --success: #22c55e;
+      --error: #ef4444;
+      --warning: #f59e0b;
+      --shadow-sm: 0 2px 8px rgba(212, 82, 122, 0.08);
+      --shadow-md: 0 8px 24px rgba(212, 82, 122, 0.12);
+      --shadow-lg: 0 16px 48px rgba(212, 82, 122, 0.15);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #fef3f4 0%, #fff5f7 25%, #ffe8f0 50%, #ffeef5 75%, #fff8fa 100%);
+      font-family: 'Montserrat', sans-serif;
+      color: var(--text-primary);
+      padding: 2rem 1rem;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Decoraciones de fondo */
+    body::before,
+    body::after {
+      content: '';
+      position: fixed;
+      border-radius: 50%;
+      z-index: 0;
+      opacity: 0.03;
+      pointer-events: none;
+    }
+
+    body::before {
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, var(--accent-primary), transparent);
+      top: -200px;
+      right: -200px;
+      animation: float 20s ease-in-out infinite;
+    }
+
+    body::after {
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, var(--accent-secondary), transparent);
+      bottom: -100px;
+      left: -100px;
+      animation: float 25s ease-in-out infinite reverse;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(30px, 30px) scale(1.1); }
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Header principal */
+    .main-header {
+      text-align: center;
+      margin-bottom: 3rem;
+      animation: fadeInDown 0.8s ease-out;
+    }
+
+    .main-header h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(2.5rem, 5vw, 4rem);
+      font-weight: 700;
+      color: var(--accent-primary);
+      margin-bottom: 0.5rem;
+      letter-spacing: 0.02em;
+      text-shadow: 0 2px 12px rgba(212, 82, 122, 0.15);
+    }
+
+    .main-header .subtitle {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: clamp(1.1rem, 2.5vw, 1.5rem);
+      color: var(--text-secondary);
+      font-weight: 300;
+      font-style: italic;
+      margin-bottom: 1rem;
+    }
+
+    .wedding-date {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: linear-gradient(135deg, rgba(212, 82, 122, 0.1), rgba(244, 165, 184, 0.15));
+      border: 1.5px solid var(--accent-tertiary);
+      color: var(--accent-primary);
+      padding: 0.5rem 1.5rem;
+      border-radius: 50px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-sm);
+      backdrop-filter: blur(10px);
+    }
+
+    /* Layout principal */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 450px 1fr;
+      gap: 2rem;
+      align-items: start;
+    }
+
+    @media (max-width: 1024px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* Paneles */
+    .panel {
+      background: var(--card-bg);
+      border: 2px solid var(--card-border);
+      border-radius: 24px;
+      backdrop-filter: blur(20px);
+      box-shadow: var(--shadow-lg);
+      padding: 2rem;
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      animation: fadeInUp 0.8s ease-out;
+    }
+
+    .panel:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 20px 60px rgba(212, 82, 122, 0.2);
+    }
+
+    .panel-header {
+      margin-bottom: 1.5rem;
+      padding-bottom: 1rem;
+      border-bottom: 2px solid rgba(212, 82, 122, 0.1);
+    }
+
+    .panel-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.8rem;
+      font-weight: 600;
+      color: var(--accent-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .panel-description {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    /* Zona de subida */
+    .upload-zone {
+      border: 3px dashed var(--accent-tertiary);
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.6), rgba(254, 243, 244, 0.4));
+      padding: 2.5rem 1.5rem;
+      text-align: center;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .upload-zone::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, rgba(212, 82, 122, 0.05), rgba(244, 165, 184, 0.05));
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .upload-zone:hover::before,
+    .upload-zone.drag-over::before {
+      opacity: 1;
+    }
+
+    .upload-zone:hover {
+      border-color: var(--accent-secondary);
+      transform: scale(1.02);
+      box-shadow: var(--shadow-md);
+    }
+
+    .upload-zone.drag-over {
+      border-color: var(--accent-primary);
+      background: linear-gradient(135deg, rgba(212, 82, 122, 0.1), rgba(244, 165, 184, 0.15));
+      border-width: 4px;
+    }
+
+    .upload-icon {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      animation: bounce 2s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    .upload-zone h3 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.5rem;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .upload-zone p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .file-input {
+      display: none;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      border: none;
+      border-radius: 12px;
+      padding: 0.75rem 1.5rem;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-family: 'Montserrat', sans-serif;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+      color: white;
+      box-shadow: 0 4px 15px rgba(212, 82, 122, 0.3);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(212, 82, 122, 0.4);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-secondary {
+      background: rgba(212, 82, 122, 0.1);
+      color: var(--accent-primary);
+      border: 2px solid var(--accent-tertiary);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(212, 82, 122, 0.15);
+      border-color: var(--accent-secondary);
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    /* Acciones */
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      margin-top: 1.5rem;
+    }
+
+    /* Status global */
+    .status-global {
+      margin-top: 1.5rem;
+      padding: 1rem;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      text-align: center;
+      transition: all 0.3s ease;
+      min-height: 3rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .status-global.info {
+      background: rgba(59, 130, 246, 0.1);
+      color: #1e40af;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .status-global.success {
+      background: rgba(34, 197, 94, 0.1);
+      color: #15803d;
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+
+    .status-global.error {
+      background: rgba(239, 68, 68, 0.1);
+      color: #991b1b;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    .status-global.warning {
+      background: rgba(245, 158, 11, 0.1);
+      color: #92400e;
+      border: 1px solid rgba(245, 158, 11, 0.3);
+    }
+
+    /* Lista de archivos */
+    .file-list {
+      max-height: 70vh;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      padding-right: 0.5rem;
+    }
+
+    .file-list::-webkit-scrollbar {
+      width: 8px;
+    }
+
+    .file-list::-webkit-scrollbar-track {
+      background: rgba(212, 82, 122, 0.05);
+      border-radius: 10px;
+    }
+
+    .file-list::-webkit-scrollbar-thumb {
+      background: var(--accent-tertiary);
+      border-radius: 10px;
+    }
+
+    .file-list::-webkit-scrollbar-thumb:hover {
+      background: var(--accent-secondary);
+    }
+
+    .file-item {
+      background: rgba(255, 255, 255, 0.7);
+      border: 2px solid rgba(255, 237, 241, 0.6);
+      border-radius: 16px;
+      padding: 1rem;
+      display: grid;
+      grid-template-columns: 80px 1fr auto;
+      gap: 1rem;
+      align-items: center;
+      transition: all 0.3s ease;
+      animation: slideIn 0.4s ease-out;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateX(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .file-item:hover {
+      border-color: var(--accent-tertiary);
+      box-shadow: var(--shadow-sm);
+      transform: translateX(4px);
+    }
+
+    .file-thumbnail {
+      width: 80px;
+      height: 80px;
+      border-radius: 12px;
+      object-fit: cover;
+      background: linear-gradient(135deg, rgba(212, 82, 122, 0.05), rgba(244, 165, 184, 0.1));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      border: 2px solid rgba(212, 82, 122, 0.1);
+    }
+
+    .file-thumbnail img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 10px;
+    }
+
+    .file-info {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      min-width: 0;
+    }
+
+    .file-name {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .file-size {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .file-progress {
+      width: 100%;
+      height: 6px;
+      background: rgba(212, 82, 122, 0.1);
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .file-progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+      border-radius: 10px;
+      transition: width 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .file-progress-bar::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+      animation: shimmer 2s infinite;
+    }
+
+    @keyframes shimmer {
+      0% { transform: translateX(-100%); }
+      100% { transform: translateX(100%); }
+    }
+
+    .file-status {
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .file-status.pending { color: var(--text-muted); }
+    .file-status.uploading { color: #0ea5e9; }
+    .file-status.success { color: var(--success); }
+    .file-status.error { color: var(--error); }
+
+    .file-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .btn-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: none;
+      background: rgba(212, 82, 122, 0.1);
+      color: var(--accent-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+    }
+
+    .btn-icon:hover {
+      background: rgba(212, 82, 122, 0.2);
+      transform: scale(1.1);
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: var(--text-muted);
+    }
+
+    .empty-state .icon {
+      font-size: 4rem;
+      margin-bottom: 1rem;
+      opacity: 0.5;
+    }
+
+    .empty-state p {
+      font-size: 1rem;
+      font-style: italic;
+    }
+
+    /* Info adicional */
+    .info-box {
+      margin-top: 1.5rem;
+      padding: 1rem;
+      background: rgba(59, 130, 246, 0.05);
+      border: 1px solid rgba(59, 130, 246, 0.2);
+      border-radius: 12px;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .warning-box {
+      margin-top: 1rem;
+      padding: 0.75rem 1rem;
+      background: rgba(245, 158, 11, 0.05);
+      border: 1px solid rgba(245, 158, 11, 0.2);
+      border-radius: 12px;
+      font-size: 0.8rem;
+      color: #92400e;
+      display: flex;
+      gap: 0.5rem;
+      align-items: start;
+    }
+
+    /* Modal de agradecimiento */
+    .thank-you-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(212, 82, 122, 0.95);
+      backdrop-filter: blur(10px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      opacity: 0;
+      animation: fadeIn 0.8s ease-out forwards;
+    }
+
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+
+    .thank-you-content {
+      text-align: center;
+      color: white;
+      padding: 3rem;
+      max-width: 600px;
+      animation: scaleIn 1s ease-out 0.3s backwards;
+    }
+
+    @keyframes scaleIn {
+      from {
+        transform: scale(0.5);
+        opacity: 0;
+      }
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    .thank-you-icon {
+      font-size: 8rem;
+      margin-bottom: 2rem;
+      animation: heartBeat 1.5s ease-in-out infinite;
+      display: inline-block;
+    }
+
+    @keyframes heartBeat {
+      0%, 100% { transform: scale(1); }
+      10%, 30% { transform: scale(1.1); }
+      20% { transform: scale(1.05); }
+    }
+
+    .thank-you-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 4rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      animation: slideInUp 1s ease-out 0.6s backwards;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    }
+
+    @keyframes slideInUp {
+      from {
+        transform: translateY(50px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .thank-you-message {
+      font-size: 1.3rem;
+      line-height: 1.8;
+      margin-bottom: 2rem;
+      animation: slideInUp 1s ease-out 0.9s backwards;
+      font-weight: 300;
+    }
+
+    .thank-you-message strong {
+      font-weight: 600;
+      font-size: 1.5rem;
+    }
+
+    /* Confeti */
+    .confetti {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      background: white;
+      position: absolute;
+      animation: confettiFall 3s linear forwards;
+    }
+
+    @keyframes confettiFall {
+      to {
+        transform: translateY(100vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    .confetti:nth-child(odd) { background: #ffd700; }
+    .confetti:nth-child(even) { background: #ff69b4; }
+    .confetti:nth-child(3n) { background: #fff; }
+
+    /* Corazones flotantes */
+    .floating-hearts {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .heart {
+      position: absolute;
+      font-size: 2rem;
+      animation: floatUp 4s ease-in forwards;
+      opacity: 0;
+    }
+
+    @keyframes floatUp {
+      0% {
+        opacity: 0;
+        transform: translateY(0) scale(0);
+      }
+      10% {
+        opacity: 1;
+        transform: translateY(-20px) scale(1);
+      }
+      90% {
+        opacity: 1;
+      }
+      100% {
+        opacity: 0;
+        transform: translateY(-100vh) scale(0.5);
+      }
+    }
+
+    /* Estadísticas */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+
+    .stat-card {
+      background: rgba(255, 255, 255, 0.6);
+      border: 1px solid rgba(212, 82, 122, 0.15);
+      border-radius: 12px;
+      padding: 1rem;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--accent-primary);
+      font-family: 'Cormorant Garamond', serif;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-top: 0.25rem;
+    }
+
+    /* Animaciones */
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Spinner de carga */
+    .spinner {
+      width: 20px;
+      height: 20px;
+      border: 3px solid rgba(212, 82, 122, 0.2);
+      border-top-color: var(--accent-primary);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .main-header h1 {
+        font-size: 2rem;
+      }
+
+      .panel {
+        padding: 1.5rem;
+      }
+
+      .file-item {
+        grid-template-columns: 60px 1fr;
+        gap: 0.75rem;
+      }
+
+      .file-thumbnail {
+        width: 60px;
+        height: 60px;
+      }
+
+      .file-actions {
+        grid-column: 2;
+        justify-content: flex-end;
+        margin-top: 0.5rem;
+      }
+
+      .stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="main-header">
+      <h1>Álbum de Nuestra Boda 💍</h1>
+      <p class="subtitle">Captura los momentos más especiales del gran día</p>
+      <div class="wedding-date">
+        <span>✨</span>
+        <span>31 de Octubre, 2025</span>
+        <span>🎉</span>
+      </div>
+    </header>
+
+    <div class="main-grid">
+      <!-- Panel de control -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Subir Recuerdos</h2>
+          <p class="panel-description">Comparte tus fotos y videos del día más especial</p>
+        </div>
+
+        <div class="upload-zone" id="dropzone">
+          <div class="upload-icon">📸</div>
+          <h3>Arrastra tus archivos aquí</h3>
+          <p>o haz clic para seleccionar</p>
+          <input id="file-input" type="file" multiple accept="image/*,video/*" class="file-input">
+          <button type="button" class="btn btn-primary" id="btn-select-files">
+            <span>📁</span>
+            <span>Elegir archivos</span>
+          </button>
+          <p style="margin-top: 1rem; font-size: 0.8rem; color: var(--text-muted);">
+            Imágenes y videos • Se suben a MEGA automáticamente
+          </p>
+        </div>
+
+        <div class="actions">
+          <button class="btn btn-primary" id="btn-upload-all">
+            <span>⬆️</span>
+            <span>Subir todo</span>
+          </button>
+          <button class="btn btn-secondary" id="btn-retry">
+            <span>🔁</span>
+            <span>Reintentar</span>
+          </button>
+          <button class="btn btn-secondary" id="btn-clear">
+            <span>🗑️</span>
+            <span>Limpiar</span>
+          </button>
+        </div>
+
+        <div class="stats">
+          <div class="stat-card">
+            <div class="stat-value" id="stat-total">0</div>
+            <div class="stat-label">Total</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-uploaded">0</div>
+            <div class="stat-label">Subidas</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-pending">0</div>
+            <div class="stat-label">Pendientes</div>
+          </div>
+        </div>
+
+        <div class="status-global info" id="global-status">
+          <div class="spinner"></div>
+          <span>Conectando a MEGA...</span>
+        </div>
+
+        <div class="info-box">
+          💝 Los invitados pueden usar esta página desde cualquier dispositivo para compartir sus fotos
+        </div>
+
+
+      <!-- Panel de archivos -->
+      <div class="panel">
+        <div class="panel-header">
+          <h2 class="panel-title">Archivos Seleccionados</h2>
+          <p class="panel-description">Vista previa de los recuerdos a compartir</p>
+        </div>
+
+        <div class="file-list" id="file-list">
+          <div class="empty-state" id="empty-state">
+            <div class="icon">🎈</div>
+            <p>Aún no hay archivos seleccionados</p>
+            <p style="font-size: 0.85rem; margin-top: 0.5rem;">Añade fotos y videos desde el panel de la izquierda</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    import { Storage } from "https://unpkg.com/megajs/dist/main.browser-es.mjs";
+
+    // ===== CONFIGURACIÓN MEGA =====
+    const MEGA_EMAIL = "ronald10cec@gmail.com";
+    const MEGA_PASSWORD = "ronaldc13chambao";
+    const MAX_RETRIES = 3;
+    const RETRY_DELAY = 1000;
+    // ==============================
+
+    // Referencias DOM
+    const elements = {
+      fileInput: document.getElementById("file-input"),
+      btnSelectFiles: document.getElementById("btn-select-files"),
+      fileList: document.getElementById("file-list"),
+      emptyState: document.getElementById("empty-state"),
+      globalStatus: document.getElementById("global-status"),
+      btnUploadAll: document.getElementById("btn-upload-all"),
+      btnRetry: document.getElementById("btn-retry"),
+      btnClear: document.getElementById("btn-clear"),
+      dropzone: document.getElementById("dropzone"),
+      statTotal: document.getElementById("stat-total"),
+      statUploaded: document.getElementById("stat-uploaded"),
+      statPending: document.getElementById("stat-pending")
+    };
+
+    // Estado de la aplicación
+    const state = {
+      storage: null,
+      items: [],
+      isUploading: false,
+      isConnected: false
+    };
+
+    // ===== UTILIDADES =====
+    const utils = {
+      formatBytes(bytes) {
+        if (bytes === 0) return "0 B";
+        const k = 1024;
+        const sizes = ["B", "KB", "MB", "GB"];
+        const i = Math.floor(Math.log(bytes) / Math.log(k));
+        return `${(bytes / Math.pow(k, i)).toFixed(1)} ${sizes[i]}`;
+      },
+
+      wait(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+      },
+
+      fileToArrayBuffer(file) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsArrayBuffer(file);
+        });
+      },
+
+      updateStats() {
+        const total = state.items.length;
+        const uploaded = state.items.filter(i => i.uploaded).length;
+        const pending = total - uploaded;
+
+        elements.statTotal.textContent = total;
+        elements.statUploaded.textContent = uploaded;
+        elements.statPending.textContent = pending;
+      },
+
+      setStatus(message, type = 'info') {
+        elements.globalStatus.className = `status-global ${type}`;
+        elements.globalStatus.innerHTML = type === 'info' && state.isUploading
+          ? `<div class="spinner"></div><span>${message}</span>`
+          : `<span>${message}</span>`;
+      }
+    };
+
+    // ===== CONEXIÓN MEGA =====
+    async function connectMega() {
+      try {
+        utils.setStatus("Conectando ...", "info");
+        
+        state.storage = await new Storage({
+          email: MEGA_EMAIL,
+          password: MEGA_PASSWORD,
+          keepalive: false
+        }).ready;
+
+        state.isConnected = true;
+        utils.setStatus("✅ Conectado correctamente", "success");
+        console.log("✅ Conexión a MEGA establecida");
+      } catch (err) {
+        console.error("❌ Error conectando a MEGA:", err);
+        state.isConnected = false;
+        utils.setStatus("❌ Error al conectar con MEGA. Verifica las credenciales.", "error");
+      }
+    }
+
+    // ===== MANEJO DE ARCHIVOS =====
+    function createFileItem(file) {
+      const item = document.createElement("div");
+      item.className = "file-item";
+
+      const thumbnail = document.createElement("div");
+      thumbnail.className = "file-thumbnail";
+
+      if (file.type.startsWith("image/")) {
+        const img = document.createElement("img");
+        img.src = URL.createObjectURL(file);
+        img.onload = () => URL.revokeObjectURL(img.src);
+        thumbnail.appendChild(img);
+      } else if (file.type.startsWith("video/")) {
+        thumbnail.textContent = "🎥";
+      } else {
+        thumbnail.textContent = "📄";
+      }
+
+      const info = document.createElement("div");
+      info.className = "file-info";
+
+      const name = document.createElement("div");
+      name.className = "file-name";
+      name.textContent = file.name;
+      name.title = file.name;
+
+      const size = document.createElement("div");
+      size.className = "file-size";
+      size.textContent = utils.formatBytes(file.size);
+
+      const progressWrap = document.createElement("div");
+      progressWrap.className = "file-progress";
+      const progressBar = document.createElement("div");
+      progressBar.className = "file-progress-bar";
+      progressBar.style.width = "0%";
+      progressWrap.appendChild(progressBar);
+
+      const status = document.createElement("div");
+      status.className = "file-status pending";
+      status.innerHTML = '<span>⏳</span><span>Pendiente</span>';
+
+      info.appendChild(name);
+      info.appendChild(size);
+      info.appendChild(progressWrap);
+      info.appendChild(status);
+
+      const actions = document.createElement("div");
+      actions.className = "file-actions";
+
+      const btnRemove = document.createElement("button");
+      btnRemove.className = "btn-icon";
+      btnRemove.innerHTML = "🗑️";
+      btnRemove.title = "Eliminar";
+      btnRemove.onclick = () => removeFile(file);
+      actions.appendChild(btnRemove);
+
+      item.appendChild(thumbnail);
+      item.appendChild(info);
+      item.appendChild(actions);
+
+      elements.fileList.insertBefore(item, elements.emptyState);
+      elements.emptyState.style.display = "none";
+
+      return { element: item, progressBar, status };
+    }
+
+    function addFiles(fileList) {
+      const validFiles = Array.from(fileList).filter(file => {
+        const isValid = file.type.startsWith("image/") || file.type.startsWith("video/");
+        if (!isValid) {
+          console.warn(`Archivo ignorado (tipo no válido): ${file.name}`);
+        }
+        return isValid;
+      });
+
+      if (validFiles.length === 0) {
+        utils.setStatus("⚠️ No se encontraron archivos válidos", "warning");
+        return;
+      }
+
+      validFiles.forEach(file => {
+        const ui = createFileItem(file);
+        state.items.push({
+          file,
+          ...ui,
+          tries: 0,
+          uploaded: false,
+          error: null
+        });
+      });
+
+      utils.updateStats();
+      utils.setStatus(`✅ ${validFiles.length} archivo(s) añadido(s)`, "success");
+    }
+
+    function removeFile(file) {
+      const index = state.items.findIndex(item => item.file === file);
+      if (index === -1) return;
+
+      const item = state.items[index];
+      item.element.remove();
+      state.items.splice(index, 1);
+
+      if (state.items.length === 0) {
+        elements.emptyState.style.display = "block";
+      }
+
+      utils.updateStats();
+    }
+
+    function clearAllFiles() {
+      if (state.isUploading) {
+        utils.setStatus("⚠️ Espera a que termine la subida actual", "warning");
+        return;
+      }
+
+      state.items.forEach(item => item.element.remove());
+      state.items = [];
+      elements.emptyState.style.display = "block";
+      utils.updateStats();
+      utils.setStatus("🗑️ Lista limpiada", "info");
+    }
+
+    // ===== ANIMACIÓN DE AGRADECIMIENTO =====
+    function showThankYouAnimation() {
+      // Crear overlay
+      const overlay = document.createElement("div");
+      overlay.className = "thank-you-overlay";
+
+      const content = document.createElement("div");
+      content.className = "thank-you-content";
+
+      content.innerHTML = `
+        <div class="thank-you-icon">💕</div>
+        <h2 class="thank-you-title">¡Muchísimas Gracias!</h2>
+        <p class="thank-you-message">
+          Tus fotos han sido guardadas con éxito.<br>
+          <strong>Ayudaste a crear recuerdos inolvidables</strong><br>
+          de este día tan especial 💍✨
+        </p>
+      `;
+
+      overlay.appendChild(content);
+      document.body.appendChild(overlay);
+
+      // Crear corazones flotantes
+      const heartsContainer = document.createElement("div");
+      heartsContainer.className = "floating-hearts";
+      overlay.appendChild(heartsContainer);
+
+      for (let i = 0; i < 30; i++) {
+        setTimeout(() => {
+          const heart = document.createElement("div");
+          heart.className = "heart";
+          heart.textContent = ["💕", "💖", "💝", "💗", "❤️"][Math.floor(Math.random() * 5)];
+          heart.style.left = Math.random() * 100 + "%";
+          heart.style.animationDelay = Math.random() * 0.5 + "s";
+          heart.style.animationDuration = (Math.random() * 2 + 3) + "s";
+          heartsContainer.appendChild(heart);
+        }, i * 100);
+      }
+
+      // Crear confeti
+      for (let i = 0; i < 100; i++) {
+        setTimeout(() => {
+          const confetti = document.createElement("div");
+          confetti.className = "confetti";
+          confetti.style.left = Math.random() * 100 + "%";
+          confetti.style.top = -10 + "px";
+          confetti.style.animationDelay = Math.random() * 0.5 + "s";
+          confetti.style.animationDuration = (Math.random() * 2 + 2) + "s";
+          overlay.appendChild(confetti);
+        }, i * 20);
+      }
+
+      // Remover después de 5 segundos
+      setTimeout(() => {
+        overlay.style.animation = "fadeIn 0.5s ease-out reverse";
+        setTimeout(() => {
+          overlay.remove();
+        }, 500);
+      }, 5000);
+    }
+
+    // ===== SUBIDA DE ARCHIVOS =====
+    async function uploadFile(item, retryCount = 0) {
+      if (!state.isConnected || !state.storage) {
+        item.status.innerHTML = '<span>❌</span><span>No conectado a MEGA</span>';
+        item.status.className = "file-status error";
+        return false;
+      }
+
+      try {
+        item.tries++;
+        item.status.innerHTML = '<span>⬆️</span><span>Subiendo...</span>';
+        item.status.className = "file-status uploading";
+
+        const buffer = await utils.fileToArrayBuffer(item.file);
+        const uint8Array = new Uint8Array(buffer);
+
+        const upload = state.storage.upload({
+          name: item.file.name,
+          size: item.file.size
+        }, uint8Array);
+
+        // Simulación de progreso mejorada
+        let progress = 0;
+        const progressInterval = setInterval(() => {
+          if (progress < 90) {
+            progress += Math.random() * 15;
+            item.progressBar.style.width = Math.min(progress, 90) + "%";
+          }
+        }, 200);
+
+        await upload.complete;
+        clearInterval(progressInterval);
+
+        item.progressBar.style.width = "100%";
+        item.status.innerHTML = '<span>✅</span><span>Subido exitosamente</span>';
+        item.status.className = "file-status success";
+        item.uploaded = true;
+        item.error = null;
+
+        console.log(`✅ Archivo subido: ${item.file.name}`);
+        return true;
+
+      } catch (err) {
+        console.error(`❌ Error subiendo ${item.file.name}:`, err);
+        item.error = err.message;
+
+        if (retryCount < MAX_RETRIES) {
+          item.status.innerHTML = `<span>🔄</span><span>Reintentando (${retryCount + 1}/${MAX_RETRIES})...</span>`;
+          item.status.className = "file-status uploading";
+          
+          await utils.wait(RETRY_DELAY * (retryCount + 1));
+          return uploadFile(item, retryCount + 1);
+        } else {
+          item.progressBar.style.width = "0%";
+          item.status.innerHTML = `<span>❌</span><span>Error: ${err.message || 'Falló después de ' + MAX_RETRIES + ' intentos'}</span>`;
+          item.status.className = "file-status error";
+          return false;
+        }
+      }
+    }
+
+    async function uploadAll() {
+      if (!state.isConnected) {
+        utils.setStatus("❌ No hay conexión a MEGA", "error");
+        return;
+      }
+
+      const pendingItems = state.items.filter(item => !item.uploaded);
+      
+      if (pendingItems.length === 0) {
+        utils.setStatus("✅ No hay archivos pendientes", "success");
+        return;
+      }
+
+      state.isUploading = true;
+      elements.btnUploadAll.disabled = true;
+      elements.btnClear.disabled = true;
+
+      utils.setStatus(`⬆️ Subiendo ${pendingItems.length} archivo(s)...`, "info");
+
+      let successCount = 0;
+      let failCount = 0;
+
+      for (let i = 0; i < pendingItems.length; i++) {
+        const item = pendingItems[i];
+        utils.setStatus(`⬆️ Subiendo archivo ${i + 1} de ${pendingItems.length}...`, "info");
+        
+        const success = await uploadFile(item);
+        if (success) {
+          successCount++;
+        } else {
+          failCount++;
+        }
+
+        utils.updateStats();
+      }
+
+      state.isUploading = false;
+      elements.btnUploadAll.disabled = false;
+      elements.btnClear.disabled = false;
+
+      if (failCount === 0) {
+        utils.setStatus(`🎉 ¡Todos los archivos subidos exitosamente! (${successCount})`, "success");
+        
+        // Mostrar animación de agradecimiento
+        setTimeout(() => {
+          showThankYouAnimation();
+          
+          // Limpiar la lista después de la animación
+          setTimeout(() => {
+            clearAllFiles();
+            utils.setStatus("✅ ¡Listo para más recuerdos!", "success");
+          }, 5500);
+        }, 500);
+        
+      } else if (successCount > 0) {
+        utils.setStatus(`⚠️ ${successCount} subidos, ${failCount} fallaron. Usa "Reintentar"`, "warning");
+      } else {
+        utils.setStatus(`❌ Falló la subida de ${failCount} archivo(s)`, "error");
+      }
+    }
+
+    async function retryFailed() {
+      const failedItems = state.items.filter(item => !item.uploaded);
+
+      if (failedItems.length === 0) {
+        utils.setStatus("✅ No hay archivos fallidos", "success");
+        return;
+      }
+
+      state.isUploading = true;
+      elements.btnUploadAll.disabled = true;
+      elements.btnRetry.disabled = true;
+      elements.btnClear.disabled = true;
+
+      utils.setStatus(`🔁 Reintentando ${failedItems.length} archivo(s)...`, "info");
+
+      let successCount = 0;
+      for (const item of failedItems) {
+        item.tries = 0; // Reset intentos
+        const success = await uploadFile(item);
+        if (success) successCount++;
+        utils.updateStats();
+      }
+
+      state.isUploading = false;
+      elements.btnUploadAll.disabled = false;
+      elements.btnRetry.disabled = false;
+      elements.btnClear.disabled = false;
+
+      const stillFailed = state.items.filter(item => !item.uploaded).length;
+      
+      if (stillFailed === 0) {
+        utils.setStatus("🎉 ¡Todos los archivos subidos!", "success");
+        
+        // Mostrar animación de agradecimiento
+        setTimeout(() => {
+          showThankYouAnimation();
+          
+          // Limpiar la lista después de la animación
+          setTimeout(() => {
+            clearAllFiles();
+            utils.setStatus("✅ ¡Listo para más recuerdos!", "success");
+          }, 5500);
+        }, 500);
+        
+      } else {
+        utils.setStatus(`⚠️ ${successCount} subidos, ${stillFailed} aún fallidos`, "warning");
+      }
+    }
+
+    // ===== EVENTOS =====
+    // Botón para abrir selector de archivos
+        // Botón para abrir selector de archivos
+        // Hacer clickeable toda la zona de dropzone
+        elements.dropzone.addEventListener("click", (e) => {
+        // Si no es el botón, abrir selector
+        if (!e.target.closest('.btn-primary')) {
+            elements.fileInput.click();
+        }
+        });
+
+    elements.fileInput.addEventListener("change", (e) => {
+      if (e.target.files.length > 0) {
+        addFiles(e.target.files);
+      }
+      e.target.value = "";
+    });
+
+    elements.btnUploadAll.addEventListener("click", uploadAll);
+    elements.btnRetry.addEventListener("click", retryFailed);
+    elements.btnClear.addEventListener("click", clearAllFiles);
+
+    // Drag & Drop
+    ["dragenter", "dragover"].forEach(eventName => {
+      elements.dropzone.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        elements.dropzone.classList.add("drag-over");
+      });
+    });
+
+    ["dragleave", "drop"].forEach(eventName => {
+      elements.dropzone.addEventListener(eventName, (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        elements.dropzone.classList.remove("drag-over");
+      });
+    });
+
+    elements.dropzone.addEventListener("drop", (e) => {
+      const files = e.dataTransfer.files;
+      if (files.length > 0) {
+        addFiles(files);
+      }
+    });
+
+    // Prevenir arrastrar archivos a la página completa
+    ["dragenter", "dragover", "drop"].forEach(eventName => {
+      document.body.addEventListener(eventName, (e) => {
+        if (!elements.dropzone.contains(e.target)) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      });
+    });
+
+    // ===== INICIALIZACIÓN =====
+    (async function init() {
+      console.log("🎊 Álbum de Boda - Inicializando...");
+      await connectMega();
+      utils.updateStats();
+    })();
+  </script>
+</body>
+</html>
